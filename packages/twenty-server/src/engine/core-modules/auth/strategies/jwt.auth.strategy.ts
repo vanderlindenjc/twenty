@@ -104,6 +104,21 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       );
     }
 
+    if (isDefined(payload.workspaceMemberId)) {
+      const { flatWorkspaceMemberMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspace.id, [
+          'flatWorkspaceMemberMaps',
+        ]);
+
+      // The map holds active members only, so keys of deactivated members stop working.
+      if (!isDefined(flatWorkspaceMemberMaps.byId[payload.workspaceMemberId])) {
+        throw new AuthException(
+          'The member who created this API Key is no longer active',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        );
+      }
+    }
+
     return { apiKey, workspace, workspaceMemberId: payload.workspaceMemberId };
   }
 

@@ -277,6 +277,41 @@ describe('JwtAuthStrategy', () => {
       },
     );
 
+    it.each([
+      { workspaceMemberId: 'workspace-member-id', isAllowed: true },
+      { workspaceMemberId: 'deactivated-member-id', isAllowed: false },
+    ])(
+      'checks the creating member of an API key is active (member $workspaceMemberId)',
+      async ({ workspaceMemberId, isAllowed }) => {
+        const payload = {
+          ...jwt,
+          type: JwtTokenTypeEnum.API_KEY,
+          workspaceMemberId,
+        };
+        const workspace = new WorkspaceEntity();
+
+        workspace.id = 'workspace-id';
+        workspaceStore[payload.sub] = workspace;
+        apiKeyStore['workspace-id'] = {
+          [payload.jti]: { id: 'api-key-id', revokedAt: null },
+        };
+
+        strategy = await createStrategy();
+
+        if (isAllowed) {
+          await expect(
+            strategy.validate(payload as JwtPayload),
+          ).resolves.toMatchObject({ apiKey: { id: 'api-key-id' } });
+        } else {
+          await expect(
+            strategy.validate(payload as JwtPayload),
+          ).rejects.toThrow(
+            'The member who created this API Key is no longer active',
+          );
+        }
+      },
+    );
+
     it('should be truthy if type is API_KEY and API_KEY is not revoked', async () => {
       const payload = {
         ...jwt,

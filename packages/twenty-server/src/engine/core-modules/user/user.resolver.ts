@@ -495,6 +495,7 @@ export class UserResolver {
           where: {
             id: workspaceMemberIdToDelete,
           },
+          withDeleted: true,
         });
       }, authContext);
 
@@ -529,11 +530,81 @@ export class UserResolver {
       );
     }
 
+    if (isDefined(workspaceMemberToDelete.deletedAt)) {
+      await this.userWorkspaceService.restoreDeactivatedWorkspaceMemberForRemoval(
+        {
+          workspaceMemberId: workspaceMemberToDelete.id,
+          workspaceId: workspace.id,
+        },
+      );
+    }
+
     return this.userService.deleteUserWorkspaceAndPotentiallyDeleteUser({
       userId: workspaceMemberToDelete.userId,
       workspaceId: workspace.id,
       actingUserWorkspaceId: userWorkspaceId,
     });
+  }
+
+  @Mutation(() => UserWorkspaceEntity)
+  @UseGuards(AccessPolicyGuard(USER_ACCESS_POLICY), CustomPermissionGuard)
+  @AllowSuspendedWorkspace()
+  async deactivateWorkspaceMember(
+    @Args('workspaceMemberId') workspaceMemberId: string,
+    @AuthUser() { id: userId }: AuthContextUser,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ) {
+    await this.assertCanManageWorkspaceMembers();
+
+    const workspaceMember =
+      await this.userWorkspaceService.getWorkspaceMemberOrThrow({
+        workspaceMemberId,
+        workspaceId: workspace.id,
+      });
+
+    if (workspaceMember.userId === userId) {
+      throw new BadRequestException(
+        'You cannot deactivate your own workspace member',
+      );
+    }
+
+    return this.userWorkspaceService.deactivateWorkspaceMember({
+      workspaceMemberId,
+      workspaceId: workspace.id,
+    });
+  }
+
+  @Mutation(() => UserWorkspaceEntity)
+  @UseGuards(AccessPolicyGuard(USER_ACCESS_POLICY), CustomPermissionGuard)
+  @AllowSuspendedWorkspace()
+  async reactivateWorkspaceMember(
+    @Args('workspaceMemberId') workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ) {
+    await this.assertCanManageWorkspaceMembers();
+
+    return this.userWorkspaceService.reactivateWorkspaceMember({
+      workspaceMemberId,
+      workspaceId: workspace.id,
+    });
+  }
+
+  private async assertCanManageWorkspaceMembers() {
+    const canManageWorkspaceMembers =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext: workspaceAuthContextStorage.getStore(),
+        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
+      });
+
+    if (!canManageWorkspaceMembers) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`You do not have permission to manage workspace members. Please contact your workspace administrator for access.`,
+        },
+      );
+    }
   }
 
   @Mutation(() => Boolean)

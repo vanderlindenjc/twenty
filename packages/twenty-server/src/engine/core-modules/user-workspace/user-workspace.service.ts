@@ -46,6 +46,11 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
+import {
+  UserWorkspaceException,
+  UserWorkspaceExceptionCode,
+  UserWorkspaceNotFoundDefaultError,
+} from 'src/engine/core-modules/user-workspace/user-workspace.exception';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -492,6 +497,11 @@ export class UserWorkspaceService {
     if (softDelete) {
       // roleTarget has no deletedAt column, so its rows stay and access is gated by the soft-deleted userWorkspace.
       await this.userWorkspaceRepository.softDelete({ id: userWorkspaceId });
+      // Without this, live tokens keep resolving the cached userWorkspace.
+      await this.coreEntityCacheService.invalidate(
+        'userWorkspaceEntity',
+        userWorkspaceId,
+      );
     } else {
       await this.roleTargetRepository.delete(workspaceId, { userWorkspaceId }); // TODO remove once userWorkspace foreign key is added on roleTarget
       await this.userWorkspaceRepository.delete({ id: userWorkspaceId });
@@ -507,6 +517,221 @@ export class UserWorkspaceService {
     await this.workspaceCacheService.flush(workspaceId, [
       'flatWorkspaceMemberMaps',
     ]);
+  }
+
+  // Soft offboarding: the member keeps owning their records but can no longer sign in.
+  // Reassigning records is a separate concern and is not done here.
+  async deactivateWorkspaceMember({
+    workspaceMemberId,
+    workspaceId,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+  }): Promise<UserWorkspaceEntity> {
+    const workspaceMember = await this.getWorkspaceMemberOrThrow({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { userId: workspaceMember.userId, workspaceId },
+    });
+
+    if (!isDefined(userWorkspace)) {
+      throw UserWorkspaceNotFoundDefaultError;
+    }
+
+    await this.roleAssignmentWriteService.assertUserWorkspaceIsNotUniqueAdminOrThrow(
+      { workspaceId, userWorkspaceId: userWorkspace.id },
+    );
+
+    // Member row first: a failure between the writes leaves a state auth already rejects.
+    await this.setWorkspaceMemberDeactivated({
+      workspaceMemberId,
+      workspaceId,
+      isDeactivated: true,
+    });
+
+    try {
+      await this.deleteUserWorkspace({
+        userWorkspaceId: userWorkspace.id,
+        workspaceId,
+        softDelete: true,
+      });
+    } catch (error) {
+      // Undo the first write so the member is not left half deactivated.
+      await this.setWorkspaceMemberDeactivated({
+        workspaceMemberId,
+        workspaceId,
+        isDeactivated: false,
+      });
+
+      throw error;
+    }
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'flatWorkspaceMemberMaps',
+    ]);
+
+    return userWorkspace;
+  }
+
+  async reactivateWorkspaceMember({
+    workspaceMemberId,
+    workspaceId,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+  }): Promise<UserWorkspaceEntity> {
+    const deactivatedMember = await this.findDeactivatedWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { userId: deactivatedMember.userId, workspaceId },
+      withDeleted: true,
+    });
+
+    if (!isDefined(userWorkspace)) {
+      throw UserWorkspaceNotFoundDefaultError;
+    }
+
+    // A reactivated member takes a seat again, so it obeys the same limit as adding one.
+    await this.billingSeatService.addMemberWithinSeatLimit({
+      workspaceId,
+      addMember: () =>
+        this.restoreDeactivatedWorkspaceMember({
+          workspaceMemberId,
+          workspaceId,
+          userWorkspaceId: userWorkspace.id,
+        }),
+    });
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'flatWorkspaceMemberMaps',
+    ]);
+
+    return userWorkspace;
+  }
+
+  // Reverse order of deactivation, so a failure keeps the member row deactivated.
+  private async restoreDeactivatedWorkspaceMember({
+    workspaceMemberId,
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+    userWorkspaceId: string;
+  }) {
+    await this.userWorkspaceRepository.restore({ id: userWorkspaceId });
+    await this.coreEntityCacheService.invalidate(
+      'userWorkspaceEntity',
+      userWorkspaceId,
+    );
+
+    try {
+      await this.setWorkspaceMemberDeactivated({
+        workspaceMemberId,
+        workspaceId,
+        isDeactivated: false,
+      });
+    } catch (error) {
+      // Undo the first write so the member is not left half reactivated.
+      await this.deleteUserWorkspace({
+        userWorkspaceId,
+        workspaceId,
+        softDelete: true,
+      });
+
+      throw error;
+    }
+  }
+
+  // Permanent removal runs on active rows, so a deactivated member is restored first.
+  // No seat check: the member is removed right after.
+  async restoreDeactivatedWorkspaceMemberForRemoval({
+    workspaceMemberId,
+    workspaceId,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+  }) {
+    const deactivatedMember = await this.findDeactivatedWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { userId: deactivatedMember.userId, workspaceId },
+      withDeleted: true,
+    });
+
+    if (!isDefined(userWorkspace)) {
+      throw UserWorkspaceNotFoundDefaultError;
+    }
+
+    await this.restoreDeactivatedWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+      userWorkspaceId: userWorkspace.id,
+    });
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'flatWorkspaceMemberMaps',
+    ]);
+  }
+
+  private async findDeactivatedWorkspaceMember({
+    workspaceMemberId,
+    workspaceId,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+  }) {
+    const deactivatedMember =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        async () =>
+          this.workspaceOrmManager
+            .getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
+              'workspaceMember',
+            )
+            .findOne({ where: { id: workspaceMemberId }, withDeleted: true }),
+        buildSystemAuthContext(workspaceId),
+      );
+
+    if (
+      !isDefined(deactivatedMember) ||
+      !isDefined(deactivatedMember.deletedAt)
+    ) {
+      throw new UserWorkspaceException(
+        'Workspace member is not deactivated',
+        UserWorkspaceExceptionCode.WORKSPACE_MEMBER_NOT_DEACTIVATED,
+      );
+    }
+
+    return deactivatedMember;
+  }
+
+  private async setWorkspaceMemberDeactivated({
+    workspaceMemberId,
+    workspaceId,
+    isDeactivated,
+  }: {
+    workspaceMemberId: string;
+    workspaceId: string;
+    isDeactivated: boolean;
+  }) {
+    await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const workspaceMemberRepository =
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
+          'workspaceMember',
+        );
+
+      if (isDeactivated) {
+        await workspaceMemberRepository.softDelete({ id: workspaceMemberId });
+      } else {
+        await workspaceMemberRepository.restore({ id: workspaceMemberId });
+      }
+    }, buildSystemAuthContext(workspaceId));
   }
 
   async findAvailableWorkspacesByEmail(email: string) {

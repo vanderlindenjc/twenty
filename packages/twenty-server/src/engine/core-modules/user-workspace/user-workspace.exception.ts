@@ -6,6 +6,7 @@ import { CustomException } from 'src/utils/custom-exception';
 
 export enum UserWorkspaceExceptionCode {
   USER_WORKSPACE_NOT_FOUND = 'WORKSPACE_NOT_FOUND',
+  WORKSPACE_MEMBER_NOT_DEACTIVATED = 'WORKSPACE_MEMBER_NOT_DEACTIVATED',
 }
 
 const getUserWorkspaceExceptionUserFriendlyMessage = (
@@ -14,6 +15,8 @@ const getUserWorkspaceExceptionUserFriendlyMessage = (
   switch (code) {
     case UserWorkspaceExceptionCode.USER_WORKSPACE_NOT_FOUND:
       return msg`User workspace not found.`;
+    case UserWorkspaceExceptionCode.WORKSPACE_MEMBER_NOT_DEACTIVATED:
+      return msg`This workspace member is not deactivated.`;
     default:
       assertUnreachable(code);
   }

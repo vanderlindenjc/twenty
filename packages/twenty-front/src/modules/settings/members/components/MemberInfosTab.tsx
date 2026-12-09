@@ -16,6 +16,7 @@ type MemberInfosTabProps = {
   member: WorkspaceMember;
   onNameChange: (firstName: string, lastName: string) => void;
   onImpersonate?: () => void;
+  onDeactivate?: () => void;
   onDelete: () => void;
   twoFactorAuthenticationRecoveryUserId?: string;
 };
@@ -35,6 +36,7 @@ export const MemberInfosTab = ({
   member,
   onNameChange,
   onImpersonate,
+  onDeactivate,
   onDelete,
   twoFactorAuthenticationRecoveryUserId,
 }: MemberInfosTabProps) => {
@@ -107,6 +109,13 @@ export const MemberInfosTab = ({
               onClick={onImpersonate}
               variant="outline"
             >{t`Impersonate`}</Button>
+          )}
+          {isDefined(onDeactivate) && (
+            <Button
+              size="sm"
+              onClick={onDeactivate}
+              variant="outline"
+            >{t`Deactivate account`}</Button>
           )}
           <Button
             size="sm"

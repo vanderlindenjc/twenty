@@ -2,7 +2,11 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconSparkle2 } from 'twenty-ui/icon';
+import { IconSparkle2, IconUserOff } from 'twenty-ui/icon';
+
+import { currentWorkspaceDeletedMembersState } from '@/auth/states/currentWorkspaceDeletedMembersState';
+import { DeactivatedMembersSection } from '@/settings/members/components/DeactivatedMembersSection';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscoveryHeroCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -19,6 +23,8 @@ import { SettingsWorkspaceMembersInviteTab } from '~/pages/settings/members/tabs
 import { SettingsWorkspaceMembersRolesTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersRolesTab';
 import { SettingsWorkspaceMembersTeamTab } from '~/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab';
 
+const MEMBERS_TAB_DEACTIVATED_ID = 'deactivated';
+
 const SETTINGS_MEMBERS_HERO_INSTANCE_ID_PREFIX = 'settings-members-hero';
 
 export const SettingsWorkspaceMembers = () => {
@@ -27,6 +33,8 @@ export const SettingsWorkspaceMembers = () => {
   const pageLabel = t(SETTINGS_MEMBERS_PAGE.label);
 
   const { hasRequiredAccess } = useSettingsRequiredAccess();
+  const hasDeactivatedMembers =
+    useAtomStateValue(currentWorkspaceDeletedMembersState).length > 0;
 
   const tabs = Object.entries(
     getAccessibleSettingsPageDefinition({
@@ -34,6 +42,15 @@ export const SettingsWorkspaceMembers = () => {
       hasRequiredAccess,
     }).tabs ?? {},
   ).map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
+
+  // Shown only when someone is deactivated, so it is not part of the static page definition.
+  if (hasDeactivatedMembers) {
+    tabs.push({
+      id: MEMBERS_TAB_DEACTIVATED_ID,
+      title: t`Deactivated`,
+      Icon: IconUserOff,
+    });
+  }
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_MEMBERS_TABS.COMPONENT_INSTANCE_ID,
@@ -46,6 +63,8 @@ export const SettingsWorkspaceMembers = () => {
         return <SettingsWorkspaceMembersInviteTab />;
       case SETTINGS_MEMBERS_TABS.TABS_IDS.ROLES:
         return <SettingsWorkspaceMembersRolesTab />;
+      case MEMBERS_TAB_DEACTIVATED_ID:
+        return <DeactivatedMembersSection />;
       default:
         return <SettingsWorkspaceMembersTeamTab />;
     }

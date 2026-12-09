@@ -4058,6 +4058,7 @@ export type Mutation = {
   createViewSort: ViewSort;
   createWebhook: Webhook;
   deactivateSkill: Skill;
+  deactivateWorkspaceMember: UserWorkspace;
   deleteAgentChatChannel: Scalars['Boolean']['output'];
   deleteAppKeyValue: Scalars['Boolean']['output'];
   deleteAppMessageChannel: MessageChannel;
@@ -4149,6 +4150,7 @@ export type Mutation = {
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
   openDirectMessage: Scalars['UUID']['output'];
   prepareGettingStartedWorkflow: GettingStartedWorkflow;
+  reactivateWorkspaceMember: UserWorkspace;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
@@ -4714,6 +4716,11 @@ export type MutationDeactivateSkillArgs = {
 };
 
 
+export type MutationDeactivateWorkspaceMemberArgs = {
+  workspaceMemberId: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteAgentChatChannelArgs = {
   channelId: Scalars['UUID']['input'];
   destinationChannelId?: InputMaybe<Scalars['UUID']['input']>;
@@ -5139,6 +5146,11 @@ export type MutationOpenDirectMessageArgs = {
 
 export type MutationPrepareGettingStartedWorkflowArgs = {
   stepActionKey: GettingStartedStepActionKey;
+};
+
+
+export type MutationReactivateWorkspaceMemberArgs = {
+  workspaceMemberId: Scalars['String']['input'];
 };
 
 

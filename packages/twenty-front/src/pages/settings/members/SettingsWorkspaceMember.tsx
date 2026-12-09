@@ -27,6 +27,7 @@ import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { MemberInfosTab } from '@/settings/members/components/MemberInfosTab';
 import { MemberPermissionsTab } from '@/settings/members/components/MemberPermissionsTab';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { useWorkspaceMemberActivation } from '@/settings/members/hooks/useWorkspaceMemberActivation';
 import { useWorkspaceMemberRoles } from '@/settings/members/hooks/useWorkspaceMemberRoles';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { useMutation } from '@apollo/client/react';
@@ -46,6 +47,7 @@ const SETTINGS_WORKSPACE_MEMBER_TABS = {
 };
 
 const DELETE_MEMBER_MODAL_ID = 'workspace-member-delete-modal';
+const DEACTIVATE_MEMBER_MODAL_ID = 'workspace-member-deactivate-modal';
 
 export const SettingsWorkspaceMember = () => {
   const { t } = useLingui();
@@ -58,6 +60,9 @@ export const SettingsWorkspaceMember = () => {
   const { startImpersonating } = useImpersonationSession();
   const [impersonate] = useMutation(ImpersonateDocument);
   const isImpersonating = useAtomStateValue(isImpersonatingState);
+  const canManageMembers = useHasPermissionFlag(
+    PermissionFlagType.WORKSPACE_MEMBERS,
+  );
   const canImpersonate =
     useHasPermissionFlag(PermissionFlagType.IMPERSONATE) && !isImpersonating;
   const canManageTwoFactorAuthenticationRecovery =
@@ -122,6 +127,20 @@ export const SettingsWorkspaceMember = () => {
     },
     400,
   );
+
+  const { deactivateWorkspaceMember, isDeactivating } =
+    useWorkspaceMemberActivation();
+
+  const handleDeactivateMember = async () => {
+    if (!member?.id) {
+      return;
+    }
+
+    if (await deactivateWorkspaceMember(member.id)) {
+      closeDialog(DEACTIVATE_MEMBER_MODAL_ID);
+      navigateSettings(SettingsPath.WorkspaceMembersPage);
+    }
+  };
 
   const handleDeleteMember = async () => {
     if (!member?.id) {
@@ -243,6 +262,13 @@ export const SettingsWorkspaceMember = () => {
                     : undefined
                 }
                 onNameChange={debouncedUpdateName}
+                onDeactivate={
+                  canManageMembers &&
+                  isDefined(member.userId) &&
+                  member.userId !== currentUser?.id
+                    ? () => openDialog(DEACTIVATE_MEMBER_MODAL_ID)
+                    : undefined
+                }
                 onDelete={() => openDialog(DELETE_MEMBER_MODAL_ID)}
                 twoFactorAuthenticationRecoveryUserId={
                   canManageTwoFactorAuthenticationRecovery &&
@@ -264,6 +290,16 @@ export const SettingsWorkspaceMember = () => {
               />
             )}
           </SettingsPageContainer>
+
+          <ConfirmationDialog
+            dialogId={DEACTIVATE_MEMBER_MODAL_ID}
+            title={t`Deactivate member`}
+            subtitle={t`This member will no longer be able to sign in. They keep ownership of their records, so your history stays intact. You can reactivate them at any time.`}
+            onConfirmClick={handleDeactivateMember}
+            confirmButtonText={t`Deactivate`}
+            confirmButtonColor="neutral"
+            loading={isDeactivating}
+          />
 
           <ConfirmationDialog
             dialogId={DELETE_MEMBER_MODAL_ID}

@@ -23,6 +23,7 @@ import {
   type CommonRelationSelection,
   type CommonSelection,
 } from 'src/engine/api/common/types/common-selection.type';
+import { RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED } from 'src/engine/api/common/constants/relation-targets-kept-when-soft-deleted.constant';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import {
   CommonQueryRunnerException,
@@ -324,6 +325,9 @@ export class ProcessNestedRelationsHelper {
       parentRecordJoinColumnName: joinColumnName,
       relationType,
       selectedColumns: relationSelection.selection.columns,
+      keepSoftDeletedRelation: RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED.includes(
+        targetObjectNameSingular,
+      ),
     });
 
     return {
@@ -658,6 +662,7 @@ export class ProcessNestedRelationsHelper {
     parentRecordJoinColumnName,
     relationType,
     selectedColumns,
+    keepSoftDeletedRelation,
   }: {
     parentRecords: ObjectRecord[];
     // oxlint-disable-next-line typescript/no-explicit-any
@@ -667,6 +672,7 @@ export class ProcessNestedRelationsHelper {
     parentRecordJoinColumnName: string;
     relationType: RelationType;
     selectedColumns: CommonSelection['columns'];
+    keepSoftDeletedRelation?: boolean;
   }): void {
     if (relationType === RelationType.ONE_TO_MANY) {
       assignOneToManyRelationRecords({
@@ -682,6 +688,7 @@ export class ProcessNestedRelationsHelper {
         sourceFieldName: key,
         parentRecordJoinColumnName,
         selectedColumns,
+        keepSoftDeletedRelation,
       });
     }
   }

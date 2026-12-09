@@ -1,7 +1,10 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getImageIdentifierFieldMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
-import { type RecordGqlFields } from 'twenty-shared/types';
+import {
+  type RecordGqlFields,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 export const buildIdentifierGqlFields = (
@@ -26,5 +29,8 @@ export const buildIdentifierGqlFields = (
     ...(isDefined(imageIdentifierField) && {
       [imageIdentifierField.name]: true,
     }),
+    // Lets chips mark deactivated members, which stay readable as owners.
+    ...(objectMetadata.nameSingular ===
+      StandardObjectNameSingular.WorkspaceMember && { deletedAt: true }),
   };
 };

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
@@ -79,7 +80,12 @@ export const RecordChip = ({
           isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
         }
       >
-        {isLabelHidden ? undefined : content}
+        {isLabelHidden ? undefined : (
+          <>
+            {content}
+            {isDefined(record.deletedAt) && ` ${t`(deactivated)`}`}
+          </>
+        )}
       </Chip>
     );
   }

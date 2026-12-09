@@ -4,6 +4,7 @@ exports[`generateDepthRecordGqlFieldsFromObject should generate depth one record
 {
   "accountOwner": {
     "avatarUrl": true,
+    "deletedAt": true,
     "id": true,
     "name": true,
   },

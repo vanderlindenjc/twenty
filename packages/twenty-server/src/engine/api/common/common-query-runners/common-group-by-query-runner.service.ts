@@ -40,6 +40,8 @@ import { getGroupLimit } from 'src/engine/api/common/common-query-runners/group-
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED } from 'src/engine/api/common/constants/relation-targets-kept-when-soft-deleted.constant';
 import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
@@ -102,6 +104,7 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
       queryBuilder,
       groupByFields,
       objectAlias,
+      flatObjectMetadataMaps,
     });
 
     const appliedFilters = args.filter ?? ({} as ObjectRecordFilter);
@@ -278,10 +281,12 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
     queryBuilder,
     groupByFields,
     objectAlias,
+    flatObjectMetadataMaps,
   }: {
     queryBuilder: WorkspaceSelectQueryBuilder;
     groupByFields: GroupByField[];
     objectAlias: string;
+    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   }): void {
     const joinAliasSet = new Set<string>();
 
@@ -306,10 +311,22 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
         );
 
         if (!joinAliasSet.has(joinAlias)) {
+          const targetObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: groupByField.nestedFieldMetadata.objectMetadataId,
+            flatEntityMaps: flatObjectMetadataMaps,
+          });
+
           queryBuilder.leftJoin(
             `${objectAlias}.${joinAlias}`,
             `${joinAlias}`,
             `"${objectAlias}"."${joinColumnName}" = "${joinAlias}"."id"`,
+            {
+              includeDeleted:
+                isDefined(targetObjectMetadata) &&
+                RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED.includes(
+                  targetObjectMetadata.nameSingular,
+                ),
+            },
           );
           joinAliasSet.add(joinAlias);
         }

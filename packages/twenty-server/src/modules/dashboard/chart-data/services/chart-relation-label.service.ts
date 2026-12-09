@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import chunk from 'lodash.chunk';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED } from 'src/engine/api/common/constants/relation-targets-kept-when-soft-deleted.constant';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -200,6 +201,14 @@ export class ChartRelationLabelService {
             chunk(recordIds, CHART_RELATION_LABEL_BATCH_SIZE).map(
               (recordIdChunk) => {
                 const queryBuilder = repository.createQueryBuilder(alias);
+
+                if (
+                  RELATION_TARGETS_KEPT_WHEN_SOFT_DELETED.includes(
+                    targetFlatObjectMetadata.nameSingular,
+                  )
+                ) {
+                  queryBuilder.withDeleted();
+                }
 
                 queryBuilder.select([]);
 

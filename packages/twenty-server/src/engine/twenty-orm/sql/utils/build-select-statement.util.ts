@@ -50,6 +50,7 @@ export type JoinClause = {
   relationType: RelationType;
   joinType: 'INNER' | 'LEFT';
   isSelected?: boolean;
+  includeDeleted?: boolean;
   condition?: string;
   toManyForeignKeyColumnName?: string;
   toManyPlainCondition?: string;
@@ -824,7 +825,9 @@ export const buildJoinClause = (state: SelectStatementState): string =>
       }
 
       const softDeletePredicateApplies =
-        !state.includeDeleted && joinClause.targetTableShape.hasDeletedAtColumn;
+        !state.includeDeleted &&
+        joinClause.includeDeleted !== true &&
+        joinClause.targetTableShape.hasDeletedAtColumn;
 
       const toManyForeignKeyColumnName =
         joinClause.relationType === RelationType.ONE_TO_MANY

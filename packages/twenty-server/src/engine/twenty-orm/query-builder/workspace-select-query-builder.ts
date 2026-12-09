@@ -394,6 +394,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     options?: {
       allowToManyJoin?: boolean;
       toManyDedupOrder?: ToManyDedupOrder[];
+      includeDeleted?: boolean;
     },
   ): this {
     return this.addJoin('LEFT', relationPath, alias, condition, options);
@@ -440,6 +441,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
       allowToManyJoin?: boolean;
       toManyDedupOrder?: ToManyDedupOrder[];
       select?: boolean;
+      includeDeleted?: boolean;
     },
   ): this {
     const [parentAlias, relationFieldName] = relationPath.split('.');
@@ -506,6 +508,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
       relationType: relationShape.relationType,
       joinType,
       isSelected: options?.select === true,
+      includeDeleted: options?.includeDeleted === true,
       condition: isDefined(joinColumnName)
         ? (condition ??
           `${this.quoteColumn(parentAlias, joinColumnName)} = ${this.quoteColumn(alias, 'id')}`)

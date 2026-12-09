@@ -9,12 +9,14 @@ export const assignManyToOneRelationRecords = ({
   sourceFieldName,
   parentRecordJoinColumnName,
   selectedColumns,
+  keepSoftDeletedRelation = false,
 }: {
   parentRecords: ObjectRecord[];
   relationRecords: ObjectRecord[];
   sourceFieldName: string;
   parentRecordJoinColumnName: string;
   selectedColumns: CommonSelection['columns'];
+  keepSoftDeletedRelation?: boolean;
 }): void => {
   const relationRecordById = new Map<unknown, ObjectRecord>();
 
@@ -33,6 +35,13 @@ export const assignManyToOneRelationRecords = ({
 
     if (!isDefined(matchedRelation)) {
       parentRecord[sourceFieldName] = null;
+
+      continue;
+    }
+
+    if (isDefined(matchedRelation.deletedAt) && keepSoftDeletedRelation) {
+      // deletedAt stays visible so clients can mark the target as deactivated
+      parentRecord[sourceFieldName] = matchedRelation;
 
       continue;
     }

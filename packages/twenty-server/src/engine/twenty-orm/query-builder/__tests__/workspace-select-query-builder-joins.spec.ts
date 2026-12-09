@@ -219,6 +219,28 @@ describe('WorkspaceSelectQueryBuilder joins', () => {
     );
   });
 
+  it('should not filter soft-deleted joined rows when the join includes deleted', () => {
+    const { queryBuilder } = buildQueryBuilder();
+
+    queryBuilder.setFindOptions({ select: { id: true } });
+    queryBuilder.leftJoin('person.company', 'company', undefined, {
+      includeDeleted: true,
+    });
+
+    expect(queryBuilder.getQuery()).not.toContain('"company"."deletedAt"');
+  });
+
+  it('should keep filtering the main table when only a join includes deleted', () => {
+    const { queryBuilder } = buildQueryBuilder();
+
+    queryBuilder.setFindOptions({ select: { id: true } });
+    queryBuilder.leftJoin('person.company', 'company', undefined, {
+      includeDeleted: true,
+    });
+
+    expect(queryBuilder.getQuery()).toContain('"person"."deletedAt" IS NULL');
+  });
+
   it('should add a joined predicate to ON rather than WHERE', () => {
     const { queryBuilder } = buildQueryBuilder();
 

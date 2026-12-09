@@ -130,6 +130,39 @@ describe('relation record assignment', () => {
     expect(parents).toEqual([{ id: 'first', companyId: null, company: null }]);
   });
 
+  it('keeps a deleted related record and its foreign key when asked to', () => {
+    const parents = [{ id: 'first', companyId: 'company' }];
+    const company = { id: 'company', deletedAt: '2026-01-01' };
+
+    assignManyToOneRelationRecords({
+      parentRecords: parents,
+      relationRecords: [company],
+      sourceFieldName: 'company',
+      parentRecordJoinColumnName: 'companyId',
+      selectedColumns: {},
+      keepSoftDeletedRelation: true,
+    });
+
+    expect(parents).toEqual([{ id: 'first', companyId: 'company', company }]);
+  });
+
+  it('still returns null for a missing record when keeping deleted ones', () => {
+    const parents = [{ id: 'first', companyId: 'missing' }];
+
+    assignManyToOneRelationRecords({
+      parentRecords: parents,
+      relationRecords: [],
+      sourceFieldName: 'company',
+      parentRecordJoinColumnName: 'companyId',
+      selectedColumns: {},
+      keepSoftDeletedRelation: true,
+    });
+
+    expect(parents).toEqual([
+      { id: 'first', companyId: 'missing', company: null },
+    ]);
+  });
+
   it('keeps missing foreign keys intact while returning null relations', () => {
     const parents = [
       { id: 'first', companyId: 'missing' },

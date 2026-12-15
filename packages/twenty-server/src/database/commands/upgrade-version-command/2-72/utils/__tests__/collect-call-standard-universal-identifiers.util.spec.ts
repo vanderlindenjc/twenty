@@ -62,7 +62,7 @@ describe('collectCallStandardUniversalIdentifiers', () => {
   });
 
   it('collects one option per select value', () => {
-    expect(universalIdentifiers.fieldMetadataOption).toHaveLength(32);
+    expect(universalIdentifiers.fieldMetadataOption).toHaveLength(34);
   });
 
   it('collects the companion rows of each call object', () => {

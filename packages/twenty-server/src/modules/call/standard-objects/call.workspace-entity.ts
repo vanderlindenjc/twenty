@@ -20,8 +20,10 @@ export type CallEndReason =
   | 'CALLER_HUNG_UP'
   | 'AGENT_HUNG_UP'
   | 'NO_AGENT_AVAILABLE'
+  | 'AGENTS_DID_NOT_ANSWER'
   | 'OUT_OF_HOURS'
   | 'ABANDONED_IN_IVR'
+  | 'SHORT_ABANDONED'
   | 'TRANSFERRED'
   | 'OTHER';
 

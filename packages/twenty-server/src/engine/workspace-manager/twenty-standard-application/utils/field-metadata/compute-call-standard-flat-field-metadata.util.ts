@@ -570,12 +570,24 @@ export const buildCallStandardFlatFieldMetadatas = ({
           color: 'orange',
         },
         {
+          id: 'fdc41fde-b27e-48a9-a5da-97fdcf5bdb21',
+          value: 'AGENTS_DID_NOT_ANSWER',
+          label: i18nLabel(
+            msg({
+              message: `Agents did not answer`,
+              context: 'fieldMetadata.label',
+            }),
+          ),
+          position: 3,
+          color: 'amber',
+        },
+        {
           id: '24422926-d60d-4a32-bc90-fd8d6fd1b1c4',
           value: 'OUT_OF_HOURS',
           label: i18nLabel(
             msg({ message: `Out of hours`, context: 'fieldMetadata.label' }),
           ),
-          position: 3,
+          position: 4,
           color: 'yellow',
         },
         {
@@ -587,8 +599,20 @@ export const buildCallStandardFlatFieldMetadatas = ({
               context: 'fieldMetadata.label',
             }),
           ),
-          position: 4,
+          position: 5,
           color: 'red',
+        },
+        {
+          id: '8824fc61-a85d-4fa7-8a9b-fc21476c563f',
+          value: 'SHORT_ABANDONED',
+          label: i18nLabel(
+            msg({
+              message: `Short abandoned`,
+              context: 'fieldMetadata.label',
+            }),
+          ),
+          position: 6,
+          color: 'pink',
         },
         {
           id: '5ea489a9-e74e-45e9-ba41-5343d06b96e0',
@@ -596,7 +620,7 @@ export const buildCallStandardFlatFieldMetadatas = ({
           label: i18nLabel(
             msg({ message: `Transferred`, context: 'fieldMetadata.label' }),
           ),
-          position: 5,
+          position: 7,
           color: 'purple',
         },
         {
@@ -605,7 +629,7 @@ export const buildCallStandardFlatFieldMetadatas = ({
           label: i18nLabel(
             msg({ message: `Other`, context: 'fieldMetadata.label' }),
           ),
-          position: 6,
+          position: 8,
           color: 'gray',
         },
       ],

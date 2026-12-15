@@ -12,7 +12,7 @@ On `call`:
 | --- | --- | --- | --- |
 | `notes` | RICH_TEXT | editable | The caller's own notes. Main human input for the AI follow-up. |
 | `talkDurationSeconds` | NUMBER | read-only | Talk time as the source reports it. Kept next to the timestamps because imports and some webhooks send a duration with no `answeredAt`. |
-| `endReason` | SELECT | read-only | Why the call ended: `CALLER_HUNG_UP`, `AGENT_HUNG_UP`, `NO_AGENT_AVAILABLE`, `OUT_OF_HOURS`, `ABANDONED_IN_IVR`, `TRANSFERRED`, `OTHER`. Complements `status` (what happened) for missed-call routing. |
+| `endReason` | SELECT | read-only | Why the call ended: `CALLER_HUNG_UP`, `AGENT_HUNG_UP`, `NO_AGENT_AVAILABLE`, `AGENTS_DID_NOT_ANSWER`, `OUT_OF_HOURS`, `ABANDONED_IN_IVR`, `SHORT_ABANDONED`, `TRANSFERRED`, `OTHER`. Complements `status` (what happened) for missed-call routing. |
 | `tags` | MULTI_SELECT | editable | Tags from the dialer or set by reps. Seeded with `FOLLOW_UP`, `PRICING`, `SUPPORT`; workspaces add their own. |
 | `provider` | SELECT | read-only | Telephony service: `AIRCALL`, `ALLO`, `RINGOVER`, `JUSTCALL`, `IMPORT`, `OTHER`. Needed because imported history has no `applicationId`. Workspaces can add options. |
 
@@ -43,7 +43,7 @@ Checked against each provider's public API reference on 2026-12-15 (sources belo
 What this means for the mapping:
 
 - Allo's `call.completed` is richer than we first thought: about 27 fields, including tags, an AI summary and a transcript. Its outcome goes in `status`, and a transfer can be read from `transfer_to`, but it gives no hang-up reason.
-- Aircall and JustCall give an end reason only for missed calls. Aircall's values are `out_of_opening_hours`, `short_abandoned`, `abandoned_in_ivr`, `abandoned`, `no_available_agent` and `agents_did_not_answer`. "Agents did not answer" and "short abandoned" have no exact match in `endReason`, so they map to `NO_AGENT_AVAILABLE` and `CALLER_HUNG_UP`, or the list could gain two values.
+- Aircall and JustCall give an end reason only for missed calls. Aircall's values are `out_of_opening_hours`, `short_abandoned`, `abandoned_in_ivr`, `abandoned`, `no_available_agent` and `agents_did_not_answer`. `endReason` has a value for each of them (`OUT_OF_HOURS`, `SHORT_ABANDONED`, `ABANDONED_IN_IVR`, `CALLER_HUNG_UP`, `NO_AGENT_AVAILABLE`, `AGENTS_DID_NOT_ANSWER`).
 - Sentiment comes per participant (Aircall) or per segment (Ringover). `callRecording.sentiment` holds the customer's overall sentiment, which the app picks or computes.
 - Each provider has its own transcript shape: Aircall `utterances` with times in seconds, JustCall sentences, Allo segments with an ISO time and a `USER`/`EXTERNAL` speaker. Apps map them to the shape below, as the Fathom and Fireflies apps already do.
 
@@ -102,7 +102,6 @@ A workspace upgrading from before 2.72 gets the new `call` fields earlier, from 
 - Adding the new fields to the call list view and the call record-page fields view (not done here, to keep the upgrade to fields only).
 - The `SCHEDULED` default on `callRecording.status` for non-bot writers (see above).
 - The tag seed options, if you would rather start with none.
-- Whether `endReason` should gain `AGENTS_DID_NOT_ANSWER` and `SHORT_ABANDONED` to match Aircall's missed-call reasons.
 - Translations: new labels go through the usual i18n pipeline; catalogs are not committed here.
 
 Not in this branch, sent separately as design proposals: external recording storage (for the 127 GB of history), the phone-click handler, and the persistent call panel.

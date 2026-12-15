@@ -27,20 +27,29 @@ All new fields are nullable, so existing writers keep working.
 
 ## Who sends what
 
-Based on each provider's public call API and webhooks. "AI add-on" means the provider sends it only with its paid conversation-intelligence product. A "?" means we have not confirmed it yet.
+Checked against each provider's public API reference on 2026-12-15 (sources below). "AI add-on" means the field comes from the provider's paid conversation-intelligence product. The Freshsales column comes from our export, not from public docs.
 
 | Field | Aircall | Ringover | JustCall | Allo | Freshsales history |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | yes | yes | yes | ? | yes |
-| `talkDurationSeconds` | yes | yes | yes | yes (duration only) | yes (duration only) |
-| `endReason` | yes (missed/hang-up reason) | yes | yes | ? | no |
-| `tags` | yes | yes | yes | ? | no |
+| `notes` | yes, `comments` (max 5 per call) | yes, `note` | yes, `call_info.notes` | no on the call; separate `conversation_note.*` events per conversation | yes |
+| `talkDurationSeconds` | no field; docs say compute `ended_at - answered_at` | yes, `incall_duration` | yes, `call_duration.conversation_time` | total only, `length_in_minutes` (no answered or end time) | duration only |
+| `endReason` | missed calls only, `missed_call_reason` | partly, `last_state` + `hangup_by` | missed calls only, `call_info.missed_call_reason` | no; `result` plus `transfer_to` | no |
+| `tags` | yes, `tags` | yes, `tags` | yes, `tags` (Sales Dialer and AI data) | yes, `tags` | no |
 | `provider` | set by the app | set by the app | set by the app | set by the app | `IMPORT` |
-| `sentiment` | AI add-on | AI add-on ? | AI add-on | no | no |
-| `language` | AI add-on ? | AI add-on ? | AI add-on ? | no | no |
-| `transcript` / `summary` (existing) | AI add-on | AI add-on | AI add-on | no | no |
+| `sentiment` | AI add-on, per participant | AI add-on, per segment (`moods`, a label and score) | AI add-on, `customer_sentiment` | not sent | no |
+| `language` | AI add-on, `transcription.content.language` (e.g. `fr-FR`) | AI add-on, Empower `language` | not sent | not sent | no |
+| `transcript` / `summary` (existing) | AI add-on | AI add-on (Empower) | AI add-on | yes, `transcriptions`, `summary` | no |
 
-Allo's `call.completed` webhook carries about ten fields, so an Allo app fills `status`, `direction`, timestamps or duration, and the recording link, and leaves the rest to our own transcription. The Freshsales history is 371k calls and 222k recordings (127 GB).
+What this means for the mapping:
+
+- Allo's `call.completed` is richer than we first thought: about 27 fields, including tags, an AI summary and a transcript. Its outcome goes in `status`, and a transfer can be read from `transfer_to`, but it gives no hang-up reason.
+- Aircall and JustCall give an end reason only for missed calls. Aircall's values are `out_of_opening_hours`, `short_abandoned`, `abandoned_in_ivr`, `abandoned`, `no_available_agent` and `agents_did_not_answer`. "Agents did not answer" and "short abandoned" have no exact match in `endReason`, so they map to `NO_AGENT_AVAILABLE` and `CALLER_HUNG_UP`, or the list could gain two values.
+- Sentiment comes per participant (Aircall) or per segment (Ringover). `callRecording.sentiment` holds the customer's overall sentiment, which the app picks or computes.
+- Each provider has its own transcript shape: Aircall `utterances` with times in seconds, JustCall sentences, Allo segments with an ISO time and a `USER`/`EXTERNAL` speaker. Apps map them to the shape below, as the Fathom and Fireflies apps already do.
+
+Sources: [Aircall API reference](https://developers.aircall.io/api-references), [Ringover public OpenAPI spec](https://developer.ringover.com/web/openapi_public.yml), [JustCall call object](https://developer.justcall.io/docs/justcall-call-object), [JustCall AI data](https://help.justcall.io/en/articles/8820238-accessing-justcall-ai-data-using-apis), [Allo webhook event catalog](https://www.withallo.com/docs/webhooks/event-catalog).
+
+The Freshsales history is 371k calls and 222k recordings (127 GB).
 
 ## A phone call recording with no meeting bot
 
@@ -93,6 +102,7 @@ A workspace upgrading from before 2.72 gets the new `call` fields earlier, from 
 - Adding the new fields to the call list view and the call record-page fields view (not done here, to keep the upgrade to fields only).
 - The `SCHEDULED` default on `callRecording.status` for non-bot writers (see above).
 - The tag seed options, if you would rather start with none.
+- Whether `endReason` should gain `AGENTS_DID_NOT_ANSWER` and `SHORT_ABANDONED` to match Aircall's missed-call reasons.
 - Translations: new labels go through the usual i18n pipeline; catalogs are not committed here.
 
 Not in this branch, sent separately as design proposals: external recording storage (for the 127 GB of history), the phone-click handler, and the persistent call panel.

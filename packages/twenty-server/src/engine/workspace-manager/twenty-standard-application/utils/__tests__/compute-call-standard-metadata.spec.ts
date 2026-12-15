@@ -205,7 +205,7 @@ describe('Call standard metadata build', () => {
     });
   });
 
-  it('stores the call timestamps instead of a duration', () => {
+  it('stores the call timestamps and the talk time sources report without them', () => {
     for (const fieldName of ['startedAt', 'answeredAt', 'endedAt'] as const) {
       expect(
         getField(STANDARD_OBJECTS.call.fields[fieldName].universalIdentifier),
@@ -216,7 +216,48 @@ describe('Call standard metadata build', () => {
       });
     }
 
+    expect(
+      getField(
+        STANDARD_OBJECTS.call.fields.talkDurationSeconds.universalIdentifier,
+      ),
+    ).toMatchObject({
+      type: FieldMetadataType.NUMBER,
+      isNullable: true,
+      isUIEditable: false,
+    });
     expect(Object.keys(STANDARD_OBJECTS.call.fields)).not.toContain('duration');
+  });
+
+  it('lets reps edit the call notes and tags', () => {
+    expect(
+      getField(STANDARD_OBJECTS.call.fields.notes.universalIdentifier),
+    ).toMatchObject({
+      type: FieldMetadataType.RICH_TEXT,
+      isNullable: true,
+      isUIEditable: true,
+    });
+    expect(
+      getField(STANDARD_OBJECTS.call.fields.tags.universalIdentifier),
+    ).toMatchObject({
+      type: FieldMetadataType.MULTI_SELECT,
+      isNullable: true,
+      isUIEditable: true,
+    });
+  });
+
+  it('keeps the dialer facts read-only and optional', () => {
+    for (const field of [
+      STANDARD_OBJECTS.call.fields.endReason,
+      STANDARD_OBJECTS.call.fields.provider,
+      STANDARD_OBJECTS.callRecording.fields.sentiment,
+      STANDARD_OBJECTS.callRecording.fields.language,
+    ]) {
+      expect(getField(field.universalIdentifier)).toMatchObject({
+        isNullable: true,
+        isUIEditable: false,
+        defaultValue: null,
+      });
+    }
   });
 
   it('keeps provider facts read-only and the outcome editable', () => {
@@ -265,6 +306,29 @@ describe('Call standard metadata build', () => {
         STANDARD_OBJECTS.callParticipant.fields.role.universalIdentifier,
       ),
     ).toEqual(['FROM', 'TO']);
+    expect(
+      getOptionValues(
+        STANDARD_OBJECTS.call.fields.endReason.universalIdentifier,
+      ),
+    ).toEqual([
+      'CALLER_HUNG_UP',
+      'AGENT_HUNG_UP',
+      'NO_AGENT_AVAILABLE',
+      'OUT_OF_HOURS',
+      'ABANDONED_IN_IVR',
+      'TRANSFERRED',
+      'OTHER',
+    ]);
+    expect(
+      getOptionValues(
+        STANDARD_OBJECTS.call.fields.provider.universalIdentifier,
+      ),
+    ).toEqual(['AIRCALL', 'ALLO', 'RINGOVER', 'JUSTCALL', 'IMPORT', 'OTHER']);
+    expect(
+      getOptionValues(
+        STANDARD_OBJECTS.callRecording.fields.sentiment.universalIdentifier,
+      ),
+    ).toEqual(['POSITIVE', 'NEUTRAL', 'NEGATIVE']);
   });
 
   it('indexes the provider call id for webhook lookups', () => {

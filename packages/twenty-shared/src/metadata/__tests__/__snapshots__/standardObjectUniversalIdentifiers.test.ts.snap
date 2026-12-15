@@ -1476,6 +1476,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "direction": {
         "universalIdentifier": "5eca9c3c-d987-4029-9666-3b1733751606",
       },
+      "endReason": {
+        "universalIdentifier": "0aeea700-d25e-4b60-a9b1-df24c3cf20a4",
+      },
       "endedAt": {
         "universalIdentifier": "67f541ab-a2da-45d3-90c4-86409d011b74",
       },
@@ -1485,11 +1488,17 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "id": {
         "universalIdentifier": "79f8fbce-4d27-5f7c-b5c3-80780dcfda75",
       },
+      "notes": {
+        "universalIdentifier": "2d795987-49cd-4ed2-817d-65ef90be98b4",
+      },
       "outcome": {
         "universalIdentifier": "229da893-9de8-4959-b25c-b90efbb27637",
       },
       "position": {
         "universalIdentifier": "f9dfda77-edff-54fc-b616-f4b338f027ba",
+      },
+      "provider": {
+        "universalIdentifier": "c1af5a95-2e6a-4a4c-98dd-953d6da16642",
       },
       "searchVector": {
         "universalIdentifier": "4a112888-0eb9-598f-be2c-133036809b48",
@@ -1499,6 +1508,12 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "status": {
         "universalIdentifier": "b1f1b9f0-f82f-4227-92d0-c8df95c2cdf7",
+      },
+      "tags": {
+        "universalIdentifier": "1707e03e-7dee-472e-af8e-6e11bca35f8d",
+      },
+      "talkDurationSeconds": {
+        "universalIdentifier": "a6b21407-9f7a-45e7-a6e1-341a945bf43a",
       },
       "title": {
         "universalIdentifier": "2d42c335-eff0-40c7-8d43-45b79a52dde4",
@@ -1752,6 +1767,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "id": {
         "universalIdentifier": "afa74e95-04ec-5e4c-ac7a-ad1f5f72dbee",
       },
+      "language": {
+        "universalIdentifier": "67f7b560-8531-42ee-85cc-dc3c17814239",
+      },
       "position": {
         "universalIdentifier": "a728a6eb-109d-590d-a69d-fcd0a7f7c35f",
       },
@@ -1760,6 +1778,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
       "searchVector": {
         "universalIdentifier": "5473385d-7a5e-5b67-a213-0453894d37af",
+      },
+      "sentiment": {
+        "universalIdentifier": "ddf90038-153e-4ba4-b0a3-b489fcee7a59",
       },
       "startedAt": {
         "universalIdentifier": "6c56c23f-1987-410a-860a-df3b2b3f9a33",

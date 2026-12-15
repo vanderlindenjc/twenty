@@ -8,6 +8,8 @@ import { type CallWorkspaceEntity } from 'src/modules/call/standard-objects/call
 import { type CallRecordingRequestStatus } from 'src/modules/call-recording/common/enums/call-recording-request-status.enum';
 import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
 
+export type CallRecordingSentiment = 'POSITIVE' | 'NEUTRAL' | 'NEGATIVE';
+
 export class CallRecordingWorkspaceEntity extends BaseWorkspaceEntity {
   title: string | null;
   status: CallRecordingStatus;
@@ -21,6 +23,8 @@ export class CallRecordingWorkspaceEntity extends BaseWorkspaceEntity {
   audio: FileOutput[] | null;
   transcript: Record<string, unknown> | null;
   summary: RichTextMetadata | null;
+  sentiment: CallRecordingSentiment | null;
+  language: string | null;
   calendarEvent: EntityRelation<CalendarEventWorkspaceEntity> | null;
   calendarEventId: string | null;
   call: EntityRelation<CallWorkspaceEntity> | null;

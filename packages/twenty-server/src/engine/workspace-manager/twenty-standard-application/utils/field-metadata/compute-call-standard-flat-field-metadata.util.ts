@@ -473,6 +473,280 @@ export const buildCallStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  notes: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'notes',
+      type: FieldMetadataType.RICH_TEXT,
+      label: i18nLabel(
+        msg({ message: `Notes`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Notes taken by the caller`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconNotes',
+      isNullable: true,
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  talkDurationSeconds: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'talkDurationSeconds',
+      type: FieldMetadataType.NUMBER,
+      label: i18nLabel(
+        msg({ message: `Talk Duration`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Seconds spent talking, as reported by the source app`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconClock',
+      isNullable: true,
+      isUIEditable: false,
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  endReason: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'endReason',
+      type: FieldMetadataType.SELECT,
+      label: i18nLabel(
+        msg({ message: `End Reason`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Why the call ended`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhoneOff',
+      isNullable: true,
+      isUIEditable: false,
+      options: [
+        {
+          id: '841630d8-e17a-46eb-908e-e147bf6cdf14',
+          value: 'CALLER_HUNG_UP',
+          label: i18nLabel(
+            msg({ message: `Caller hung up`, context: 'fieldMetadata.label' }),
+          ),
+          position: 0,
+          color: 'blue',
+        },
+        {
+          id: '3f1212b0-9a19-428a-b7ad-2848a369005d',
+          value: 'AGENT_HUNG_UP',
+          label: i18nLabel(
+            msg({ message: `Agent hung up`, context: 'fieldMetadata.label' }),
+          ),
+          position: 1,
+          color: 'green',
+        },
+        {
+          id: '30e8044d-a92b-4d45-8f82-b502d3b04184',
+          value: 'NO_AGENT_AVAILABLE',
+          label: i18nLabel(
+            msg({
+              message: `No agent available`,
+              context: 'fieldMetadata.label',
+            }),
+          ),
+          position: 2,
+          color: 'orange',
+        },
+        {
+          id: '24422926-d60d-4a32-bc90-fd8d6fd1b1c4',
+          value: 'OUT_OF_HOURS',
+          label: i18nLabel(
+            msg({ message: `Out of hours`, context: 'fieldMetadata.label' }),
+          ),
+          position: 3,
+          color: 'yellow',
+        },
+        {
+          id: '9ae68d22-0c80-4f4a-8c5c-d2537c4c51ce',
+          value: 'ABANDONED_IN_IVR',
+          label: i18nLabel(
+            msg({
+              message: `Abandoned in IVR`,
+              context: 'fieldMetadata.label',
+            }),
+          ),
+          position: 4,
+          color: 'red',
+        },
+        {
+          id: '5ea489a9-e74e-45e9-ba41-5343d06b96e0',
+          value: 'TRANSFERRED',
+          label: i18nLabel(
+            msg({ message: `Transferred`, context: 'fieldMetadata.label' }),
+          ),
+          position: 5,
+          color: 'purple',
+        },
+        {
+          id: 'ea7274fe-e1b7-4fd1-a4e7-f975d4730cf0',
+          value: 'OTHER',
+          label: i18nLabel(
+            msg({ message: `Other`, context: 'fieldMetadata.label' }),
+          ),
+          position: 6,
+          color: 'gray',
+        },
+      ],
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  tags: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'tags',
+      type: FieldMetadataType.MULTI_SELECT,
+      label: i18nLabel(
+        msg({ message: `Tags`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Tags set on the call`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconTag',
+      isNullable: true,
+      options: [
+        {
+          id: '10e87f3c-f63f-45fd-8775-83849f78400b',
+          value: 'FOLLOW_UP',
+          label: i18nLabel(
+            msg({ message: `Follow-up`, context: 'fieldMetadata.label' }),
+          ),
+          position: 0,
+          color: 'blue',
+        },
+        {
+          id: '0a43afb0-6fe7-47ac-bf8a-850d828142e1',
+          value: 'PRICING',
+          label: i18nLabel(
+            msg({ message: `Pricing`, context: 'fieldMetadata.label' }),
+          ),
+          position: 1,
+          color: 'green',
+        },
+        {
+          id: '37129ce9-0b71-4e37-b01f-9da83c646533',
+          value: 'SUPPORT',
+          label: i18nLabel(
+            msg({ message: `Support`, context: 'fieldMetadata.label' }),
+          ),
+          position: 2,
+          color: 'orange',
+        },
+      ],
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  provider: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'provider',
+      type: FieldMetadataType.SELECT,
+      label: i18nLabel(
+        msg({ message: `Provider`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Telephony service the call came from`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPlug',
+      isNullable: true,
+      isUIEditable: false,
+      options: [
+        {
+          id: '6064f84f-ba77-4687-84bc-76cf730fb7e3',
+          value: 'AIRCALL',
+          label: i18nLabel(
+            msg({ message: `Aircall`, context: 'fieldMetadata.label' }),
+          ),
+          position: 0,
+          color: 'green',
+        },
+        {
+          id: 'eeb3b9a8-c726-483d-9fdc-37179283897b',
+          value: 'ALLO',
+          label: i18nLabel(
+            msg({ message: `Allo`, context: 'fieldMetadata.label' }),
+          ),
+          position: 1,
+          color: 'purple',
+        },
+        {
+          id: 'f88452cd-4616-4322-8458-f96225a6b49b',
+          value: 'RINGOVER',
+          label: i18nLabel(
+            msg({ message: `Ringover`, context: 'fieldMetadata.label' }),
+          ),
+          position: 2,
+          color: 'blue',
+        },
+        {
+          id: '3ba72f34-9467-43ed-a16d-872e2f599118',
+          value: 'JUSTCALL',
+          label: i18nLabel(
+            msg({ message: `JustCall`, context: 'fieldMetadata.label' }),
+          ),
+          position: 3,
+          color: 'sky',
+        },
+        {
+          id: 'ab03527c-29fd-4589-836c-1a95b191837b',
+          value: 'IMPORT',
+          label: i18nLabel(
+            msg({ message: `Import`, context: 'fieldMetadata.label' }),
+          ),
+          position: 4,
+          color: 'yellow',
+        },
+        {
+          id: 'c9ed83de-f1ab-4cd0-b2b7-63b8576323ae',
+          value: 'OTHER',
+          label: i18nLabel(
+            msg({ message: `Other`, context: 'fieldMetadata.label' }),
+          ),
+          position: 5,
+          color: 'gray',
+        },
+      ],
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
   callParticipants: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,

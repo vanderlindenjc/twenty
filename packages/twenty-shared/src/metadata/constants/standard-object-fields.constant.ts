@@ -742,6 +742,21 @@ export const STANDARD_OBJECT_FIELDS = {
     callRecordings: {
       universalIdentifier: '36e0026a-30b1-4f72-bcd2-d210239220e8',
     },
+    notes: {
+      universalIdentifier: '2d795987-49cd-4ed2-817d-65ef90be98b4',
+    },
+    talkDurationSeconds: {
+      universalIdentifier: 'a6b21407-9f7a-45e7-a6e1-341a945bf43a',
+    },
+    endReason: {
+      universalIdentifier: '0aeea700-d25e-4b60-a9b1-df24c3cf20a4',
+    },
+    tags: {
+      universalIdentifier: '1707e03e-7dee-472e-af8e-6e11bca35f8d',
+    },
+    provider: {
+      universalIdentifier: 'c1af5a95-2e6a-4a4c-98dd-953d6da16642',
+    },
   },
   callParticipant: {
     ...buildStandardObjectSystemFields(
@@ -852,6 +867,12 @@ export const STANDARD_OBJECT_FIELDS = {
     },
     summary: {
       universalIdentifier: 'adb0f472-756b-4d3f-b21e-ea32bf73a5e4',
+    },
+    sentiment: {
+      universalIdentifier: 'ddf90038-153e-4ba4-b0a3-b489fcee7a59',
+    },
+    language: {
+      universalIdentifier: '67f7b560-8531-42ee-85cc-dc3c17814239',
     },
     calendarEvent: {
       universalIdentifier: '49e64b28-bd98-4775-80ea-4781bdd45e35',

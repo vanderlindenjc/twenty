@@ -510,6 +510,83 @@ export const buildCallRecordingStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  sentiment: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'sentiment',
+      type: FieldMetadataType.SELECT,
+      label: i18nLabel(
+        msg({ message: `Sentiment`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Overall sentiment of the conversation`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconMoodSmile',
+      isNullable: true,
+      isUIEditable: false,
+      options: [
+        {
+          id: 'bd3d522c-4a60-426e-bfbb-2ee508eba855',
+          value: 'POSITIVE',
+          label: i18nLabel(
+            msg({ message: `Positive`, context: 'fieldMetadata.label' }),
+          ),
+          position: 0,
+          color: 'green',
+        },
+        {
+          id: 'e6ccaa36-0f90-431f-8259-5a77fea9d0e3',
+          value: 'NEUTRAL',
+          label: i18nLabel(
+            msg({ message: `Neutral`, context: 'fieldMetadata.label' }),
+          ),
+          position: 1,
+          color: 'gray',
+        },
+        {
+          id: '19e325d9-4604-4afb-8f46-6037ff279a9e',
+          value: 'NEGATIVE',
+          label: i18nLabel(
+            msg({ message: `Negative`, context: 'fieldMetadata.label' }),
+          ),
+          position: 2,
+          color: 'red',
+        },
+      ],
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  language: createStandardFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      fieldName: 'language',
+      type: FieldMetadataType.TEXT,
+      label: i18nLabel(
+        msg({ message: `Language`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Spoken language, as a BCP 47 code such as fr-BE`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconLanguage',
+      isNullable: true,
+      isUIEditable: false,
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
   calendarEvent: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,

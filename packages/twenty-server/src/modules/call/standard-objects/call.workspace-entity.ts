@@ -1,3 +1,5 @@
+import { type RichTextMetadata } from 'twenty-shared/types';
+
 import { BaseWorkspaceEntity } from 'src/engine/twenty-orm/base.workspace-entity';
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
 import { type CallParticipantWorkspaceEntity } from 'src/modules/call/standard-objects/call-participant.workspace-entity';
@@ -14,6 +16,15 @@ export type CallStatus =
   | 'VOICEMAIL'
   | 'FAILED';
 
+export type CallEndReason =
+  | 'CALLER_HUNG_UP'
+  | 'AGENT_HUNG_UP'
+  | 'NO_AGENT_AVAILABLE'
+  | 'OUT_OF_HOURS'
+  | 'ABANDONED_IN_IVR'
+  | 'TRANSFERRED'
+  | 'OTHER';
+
 export class CallWorkspaceEntity extends BaseWorkspaceEntity {
   title: string | null;
   direction: CallDirection;
@@ -25,6 +36,12 @@ export class CallWorkspaceEntity extends BaseWorkspaceEntity {
   endedAt: string | null;
   externalId: string | null;
   applicationId: string | null;
+  notes: RichTextMetadata | null;
+  talkDurationSeconds: number | null;
+  endReason: CallEndReason | null;
+  // Workspaces can add their own tag and provider options
+  tags: string[] | null;
+  provider: string | null;
   callParticipants: EntityRelation<CallParticipantWorkspaceEntity[]>;
   callTargets: EntityRelation<CallTargetWorkspaceEntity[]>;
 }
